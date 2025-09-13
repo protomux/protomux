@@ -1,0 +1,13 @@
+syntax = "proto3";
+package examples.basic;
+option go_package = "basic/generated;basicpb"; // route generated Go code to generated directory
+
+service ItemService {
+  rpc GetItem (GetItemRequest) returns (GetItemResponse);
+  rpc UpdateItem (UpdateItemRequest) returns (UpdateItemResponse);
+}
+
+message GetItemRequest { string id = 1; }
+message GetItemResponse { string id = 1; string name = 2; int64 updated_unix = 3; }
+message UpdateItemRequest { string id = 1; string name = 2; }
+message UpdateItemResponse { string id = 1; string name = 2; int64 updated_unix = 3; }
