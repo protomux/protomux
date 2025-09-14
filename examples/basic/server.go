@@ -4,13 +4,15 @@ import (
 	"log"
 	"time"
 
-	pmx "github.com/protomux/protomux"
 	basicpb "basic/generated"
+
+	pmx "github.com/protomux/protomux"
 	"google.golang.org/protobuf/proto"
 )
 
 func main() {
-	app := pmx.New(&pmx.Config{JWTSecret: []byte("devsecret"), Debug: true})
+	app := pmx.New(&pmx.Config{Debug: true})
+	// Example (optional) auth: app.UseUpgrade(pmx.JWTAuth([]byte("devsecret")))
 
 	// Register protobuf handlers using generated message types.
 	app.RegisterProto(&basicpb.GetItemRequest{}, &basicpb.GetItemResponse{}, func(ctx *pmx.Ctx, req proto.Message) (proto.Message, error) {

@@ -21,6 +21,9 @@ type connection struct {
 	// rate limit state
 	tokens     float64
 	lastRefill time.Time
+	baseCtx    context.Context     // carries auth claims
+	topics     map[string]struct{} // subscribed topics
+	onClose    []func()
 }
 
 func newConn(app *App, ws *websocket.Conn) *connection {
@@ -31,6 +34,13 @@ func (c *connection) readLoop(ctx context.Context) {
 	if c.app.cfg.Debug {
 		log.Printf("protomux: readLoop start %p", c)
 	}
+	defer func() { // cleanup subscriptions
+		c.app.removeConnection(c)
+		// run callbacks
+		for _, f := range c.onClose {
+			func() { defer func() { recover() }(); f() }()
+		}
+	}()
 	for {
 		if ctx.Err() != nil {
 			return
@@ -76,6 +86,14 @@ func (c *connection) readLoop(ctx context.Context) {
 	}
 }
 
+// addOnClose registers a callback executed when the websocket connection closes.
+func (c *connection) addOnClose(fn func()) {
+	if fn == nil {
+		return
+	}
+	c.onClose = append(c.onClose, fn)
+}
+
 func (c *connection) dispatch(env *Envelope) {
 	c.app.mu.RLock()
 	h, ok := c.app.handlers[env.TypeName]
@@ -84,7 +102,7 @@ func (c *connection) dispatch(env *Envelope) {
 		// TODO: unknown type error reply
 		return
 	}
-	ctx := &Ctx{conn: c, correlationID: env.CorrelationID, typeName: env.TypeName}
+	ctx := &Ctx{conn: c, correlationID: env.CorrelationID, typeName: env.TypeName, baseCtx: c.baseCtx}
 	var chain func(i int) error
 	chain = func(i int) error {
 		if i < len(c.app.middleware) {
