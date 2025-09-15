@@ -73,8 +73,7 @@ type Config struct {
 	RateLimitPerSec   int  // per-connection messages per second, 0=unlimited
 	Debug             bool // enable verbose logging
 	// HTTP server settings
-	HTTPAddr       string   // default :3000 if empty
-	AllowedOrigins []string // optional list passed to websocket Accept OriginPatterns
+	HTTPAddr string // default :3000 if empty
 }
 
 func DefaultConfig() Config {
@@ -114,9 +113,6 @@ func New(cfg *Config) *App {
 		c.Debug = cfg.Debug
 		if cfg.HTTPAddr != "" {
 			c.HTTPAddr = cfg.HTTPAddr
-		}
-		if len(cfg.AllowedOrigins) > 0 {
-			c.AllowedOrigins = append([]string{}, cfg.AllowedOrigins...)
 		}
 	}
 	app := &App{cfg: c, handlers: make(map[string]handlerEntry), subs: make(map[string]map[*connection]struct{}), presence: make(map[string]map[string]int)}
@@ -313,11 +309,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			baseCtx = ctx
 		}
 	}
-	origins := a.cfg.AllowedOrigins
-	if len(origins) == 0 {
-		origins = []string{"localhost:*"}
-	}
-	cws, err := websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{"protomux.v1"}, OriginPatterns: origins})
+	cws, err := websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{"protomux.v1"}})
 	if err != nil {
 		if a.cfg.Debug {
 			println("protomux: websocket accept error:", err.Error())

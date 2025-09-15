@@ -15,15 +15,12 @@ import (
 )
 
 type connection struct {
-	app    *App
-	ws     *websocket.Conn
-	closed atomic.Bool
-	// rate limit state
-	tokens     float64
-	lastRefill time.Time
-	baseCtx    context.Context     // carries auth claims
-	topics     map[string]struct{} // subscribed topics
-	onClose    []func()
+	app     *App
+	ws      *websocket.Conn
+	closed  atomic.Bool
+	baseCtx context.Context     // carries auth claims
+	topics  map[string]struct{} // subscribed topics
+	onClose []func()
 }
 
 func newConn(app *App, ws *websocket.Conn) *connection {
