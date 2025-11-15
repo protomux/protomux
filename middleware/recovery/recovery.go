@@ -1,7 +1,6 @@
 package recovery
 
 import (
-	"log"
 	"runtime/debug"
 
 	"github.com/protomux/protomux"
@@ -12,7 +11,7 @@ func New() protomux.Middleware {
 	return func(c *protomux.Ctx) error {
 		defer func() {
 			if r := recover(); r != nil {
-				log.Printf("protomux: panic recovered cid=%d type=%s panic=%v", c.CorrelationID(), c.TypeName(), r)
+				c.Logger().Error("panic recovered", "cid", c.CorrelationID(), "type", c.TypeName(), "panic", r)
 				if c.Debug() {
 					debug.PrintStack()
 				}

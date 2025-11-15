@@ -11,6 +11,9 @@ import (
 )
 
 // New validates a Bearer token using HS* secret and attaches claims.
+// This middleware is OPTIONAL - it allows connections without tokens,
+// but validates and attaches claims when a token is present.
+// Use RegisterWithAuth to enforce authentication on specific handlers.
 func New(secret []byte) func(r *http.Request) (context.Context, error) {
 	return func(r *http.Request) (context.Context, error) {
 		if len(secret) == 0 {
@@ -18,7 +21,8 @@ func New(secret []byte) func(r *http.Request) (context.Context, error) {
 		}
 		h := r.Header.Get("Authorization")
 		if h == "" {
-			return nil, errors.New("missing auth header")
+			// No auth header - allow connection but no claims
+			return context.Background(), nil
 		}
 		parts := strings.SplitN(h, " ", 2)
 		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {

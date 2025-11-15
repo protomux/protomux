@@ -6,15 +6,17 @@ import (
 	"io"
 )
 
-// Envelope is the parsed wire frame.
+// Envelope is the parsed wire frame containing the protocol metadata and payload.
+// It represents a single message in the protomux wire protocol.
 type Envelope struct {
-	Version       byte
-	Flags         byte
-	CorrelationID uint64
-	TypeName      string
-	Payload       []byte
+	Version       byte   // Protocol version (currently 1)
+	Flags         byte   // Bitmask of flags (compressed, error, stream, etc.)
+	CorrelationID uint64 // Request-response correlation identifier
+	TypeName      string // Protobuf message type name or custom type identifier
+	Payload       []byte // Message payload (protobuf encoded or raw bytes)
 }
 
+// ErrTooLarge indicates that a message or field exceeds the configured maximum size.
 var ErrTooLarge = errors.New("payload too large")
 
 func encodeEnvelope(w io.Writer, e *Envelope) error {
