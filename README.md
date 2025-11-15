@@ -8,7 +8,7 @@ Protobuf-over-WebSocket application framework for Go with a lightweight, Fiber-i
 
 Consolidate real‑time request/response, push notifications, and topic fan‑out (pub/sub) over one durable WebSocket instead of juggling REST + gRPC + ad‑hoc WS channels. Keep protobuf schemas and generate clients (Go / TS) while staying minimal.
 
-**JavaScript/TypeScript Client**: Use [`@protomux/client`](../client-js/README.md) for browser and Node.js applications.
+**JavaScript/TypeScript Client**: Use [`@protomux/client`](https://github.com/protomux/client-js) for browser and Node.js applications.
 
 ## Pros and Cons vs REST Frameworks
 
@@ -106,7 +106,7 @@ Minimum Go version: 1.25 (see `go.mod`).
 
 ### JavaScript/TypeScript
 
-**[@protomux/client](../client-js/README.md)** - WebSocket client for browser and Node.js
+**[@protomux/client](https://github.com/protomux/client-js)** - WebSocket client for browser and Node.js
 
 ```bash
 npm install @protomux/client
@@ -141,7 +141,7 @@ client.onMessage('examples.book.BookCreatedEvent', BookCreatedEvent, (event) => 
 });
 ```
 
-See the [client-js README](../client-js/README.md) for full API documentation.
+See the [client-js README](https://github.com/protomux/client-js) for full API documentation.
 
 ## Quick Start (Go Server)
 
@@ -414,7 +414,7 @@ A simple Book CRUD service demonstrating:
 **Run:** `cd examples/basic/server && go run .` (server on `:3000`)  
 **Clients:** Node.js client in `client-node/`, React app in `client-react/`
 
-See [`examples/basic/README.md`](../examples/basic/README.md) for details.
+See the [Basic example](https://github.com/protomux/examples/tree/main/basic) for details.
 
 ### Chat Application (`examples/chat`)
 Real-time chat demonstrating:
@@ -426,7 +426,7 @@ Real-time chat demonstrating:
 **Run:** `cd examples/chat/server && go run .` (server on `:8085`)  
 **Client:** React app in `client-react/` (Vite dev server on `:5174`)
 
-See [`examples/chat/README.md`](../examples/chat/README.md) for details.
+See the [Chat example](https://github.com/protomux/examples/tree/main/chat) for details.
 
 ### JWT Authentication (`examples/jwt`)
 Secure WebSocket with JWT showing:
@@ -439,7 +439,7 @@ Secure WebSocket with JWT showing:
 **Client:** Node.js client in `client-node/`  
 **Token:** `go run ./protomux/tools/jwt-generate` to mint tokens
 
-See [`examples/jwt/README.md`](../examples/jwt/README.md) for details.
+See the [JWT example](https://github.com/protomux/examples/tree/main/jwt) for details.
 
 All examples include their own READMEs with specific setup instructions and code generation steps.
 
@@ -463,13 +463,6 @@ This prevents connection storms from overwhelming your server during:
 When limits are exceeded:
 - **Rate limit** → `429 Too Many Requests` with `Retry-After` header
 - **Connection limit** → `503 Service Unavailable` with `Retry-After` header
-
-See [THUNDERING_HERD.md](THUNDERING_HERD.md) for:
-- Detailed explanation of the problem
-- Configuration recommendations
-- Client-side retry strategies
-- Capacity planning guidance
-- Advanced patterns (per-user limits, circuit breakers)
 
 ## Contributing / Dev
 
